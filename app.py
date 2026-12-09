@@ -1,6 +1,5 @@
 import os
 import io
-import qrcode
 import uuid
 import sys
 import yaml
@@ -114,8 +113,6 @@ def cartoonize():
                         output_uri = upload_blob("cartoonized_videos", cartoonized_video_path, f"cartoonized_{filename}", content_type='video/mp4')
                         os.system("rm " + cartoonized_video_path)
                         cartoonized_video_path = generate_signed_url(output_uri)
-                    else:
-                        cartoonized_video_path = os.path.join(app.config['CARTOONIZED_FOLDER'], f"cartoonized_{filename}")
 
                     os.remove(upload_path)
                     return render_template("index_cartoonized.html", cartoonized_image=cartoonized_video_path)
@@ -148,6 +145,7 @@ def serve_cartoonized(filename):
 if __name__ == "__main__":
     try:
         import socket
+        import qrcode
         hostname = socket.gethostname()
         local_ip = socket.gethostbyname(hostname)
         url = f"http://{local_ip}:8080"

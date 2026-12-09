@@ -1,4 +1,7 @@
 import os
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+import gc
 import io
 import uuid
 import sys
@@ -93,6 +96,8 @@ def cartoonize():
                         cartoon_image = wb_cartoonizer.infer(image)
                         cartoonized_file_name = os.path.join(app.config['CARTOONIZED_FOLDER'], filename + ".jpg")
                         cv2.imwrite(cartoonized_file_name, cv2.cvtColor(cartoon_image, cv2.COLOR_RGB2BGR))
+                        del image, cartoon_image
+                        gc.collect()
 
                         if not opts["run_local"]:
                             output_uri = upload_blob("cartoonized_images", cartoonized_file_name, filename + ".jpg", content_type='image/jpg')

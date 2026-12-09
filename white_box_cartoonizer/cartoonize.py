@@ -35,11 +35,12 @@ class WB_Cartoonize:
 
     def resize_crop(self, image):
         h, w, c = np.shape(image)
-        if min(h, w) > 720:
+        max_dim = int(os.environ.get("MAX_IMAGE_DIM", 512))
+        if max(h, w) > max_dim:
             if h > w:
-                h, w = int(720*h/w), 720
+                h, w = max_dim, int(max_dim * w / h)
             else:
-                h, w = 720, int(720*w/h)
+                h, w = int(max_dim * h / w), max_dim
         image = cv2.resize(image, (w, h),
                             interpolation=cv2.INTER_AREA)
         h, w = (h//8)*8, (w//8)*8
@@ -69,7 +70,12 @@ class WB_Cartoonize:
             gpu_options = None
             device_count = {'GPU': 0}
         
-        config = tf.ConfigProto(gpu_options=gpu_options, device_count=device_count)
+        config = tf.ConfigProto(
+            gpu_options=gpu_options,
+            device_count=device_count,
+            intra_op_parallelism_threads=1,
+            inter_op_parallelism_threads=1,
+        )
         
         self.sess = tf.Session(config=config)
 
